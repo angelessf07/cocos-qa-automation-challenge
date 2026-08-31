@@ -196,7 +196,7 @@ En un entorno real sin reset:
 │   ├── test-plan.md       # Plan y estrategia de pruebas
 │   └── findings.md        # Reporte de bugs y hallazgos
 ├── src/
-│   ├── clients/           # Cliente HTTP
+│   ├── api/               # Cliente HTTP
 │   ├── config/            # Base URL y configuración
 │   ├── contracts/         # Validación OpenAPI
 │   ├── testdata/          # Datos y constantes
