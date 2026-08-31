@@ -1,0 +1,195 @@
+openapi: 3.0.3
+info:
+  title: Cocos Challenge API
+  version: "1.0.0"
+  description: >
+    Contrato derivado del challenge. Campos extra observados en runtime
+    se permiten via additionalProperties.
+servers:
+  - url: https://dummy-api-topaz.vercel.app
+paths:
+  /instruments:
+    get:
+      responses:
+        "200":
+          description: Listado de instrumentos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstrumentList"
+  /search:
+    get:
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Búsqueda de instrumentos por ticker
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstrumentList"
+  /portfolio:
+    get:
+      responses:
+        "200":
+          description: Efectivo y tenencias del candidato
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+  /orders:
+    get:
+      responses:
+        "200":
+          description: Historial de órdenes del candidato
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderList"
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "201":
+          description: Orden creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+  /reset:
+    post:
+      responses:
+        "200":
+          description: Estado del candidato borrado
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+components:
+  schemas:
+    Instrument:
+      type: object
+      additionalProperties: true
+      required:
+        - ticker
+        - name
+        - last_price
+        - close_price
+      properties:
+        id:
+          type: integer
+        ticker:
+          type: string
+        name:
+          type: string
+        last_price:
+          type: number
+        close_price:
+          type: number
+    InstrumentList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Instrument"
+    Holding:
+      type: object
+      additionalProperties: true
+      required:
+        - ticker
+        - quantity
+        - last_price
+        - close_price
+        - avg_cost_price
+      properties:
+        ticker:
+          type: string
+        quantity:
+          type: number
+        last_price:
+          type: number
+        close_price:
+          type: number
+        avg_cost_price:
+          type: number
+    Portfolio:
+      type: object
+      additionalProperties: true
+      required:
+        - cash
+        - holdings
+      properties:
+        cash:
+          type: number
+        holdings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+    Order:
+      type: object
+      additionalProperties: true
+      required:
+        - id
+        - status
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum:
+            - FILLED
+            - PENDING
+            - REJECTED
+        side:
+          type: string
+          enum:
+            - BUY
+            - SELL
+        type:
+          type: string
+          enum:
+            - MARKET
+            - LIMIT
+        quantity:
+          type: number
+        price:
+          type: number
+        instrument_id:
+          type: integer
+    OrderList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Order"
+    CreateOrderRequest:
+      type: object
+      additionalProperties: true
+      required:
+        - instrument_id
+        - side
+        - type
+        - quantity
+      properties:
+        instrument_id:
+          type: integer
+        side:
+          type: string
+          enum:
+            - BUY
+            - SELL
+        type:
+          type: string
+          enum:
+            - MARKET
+            - LIMIT
+        quantity:
+          type: integer
+          minimum: 1
+        price:
+          type: number
